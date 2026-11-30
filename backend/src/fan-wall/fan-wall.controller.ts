@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
-import { CreateMessageDto } from './dto/create-message.dto.js';
-import { FanWallService } from './fan-wall.service.js';
+import { CreateMessageDto } from './dto/create-message.dto';
+import { FanWallService } from './fan-wall.service';
 
 @Controller('fan-wall')
 export class FanWallController {

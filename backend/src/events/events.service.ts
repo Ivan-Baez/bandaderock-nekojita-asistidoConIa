@@ -1,98 +1,135 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { CarouselEvent } from '@prisma/client';
-import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateEventDto } from './dto/create-event.dto.js';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import {
+  DynamoDBDocumentClient,
+  PutCommand,
+  ScanCommand,
+  GetCommand,
+  DeleteCommand,
+  UpdateCommand,
+} from '@aws-sdk/lib-dynamodb';
+import { randomUUID } from 'crypto';
+
+import type { CreateEventDto } from './dto/create-event.dto';
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly docClient: DynamoDBDocumentClient;
 
-  async create(dto: CreateEventDto, createdById: string): Promise<CarouselEvent> {
-    // Si vienen varias fotos (imageUrls), las guardamos como JSON en la columna imageUrl
-    const imagesToSave =
+  private readonly tableName =
+    process.env.EVENTS_TABLE || 'NekojitaEvents';
+
+  constructor() {
+    const client = new DynamoDBClient({
+      region: process.env.AWS_REGION || 'us-east-1',
+    });
+
+    this.docClient = DynamoDBDocumentClient.from(client);
+  }
+
+  // 1. CREAR UN RECITAL / CARRUSEL
+  async create(dto: CreateEventDto, createdById: string) {
+    const imagesToSave: string[] =
       dto.imageUrls && dto.imageUrls.length > 0
-        ? JSON.stringify(dto.imageUrls)
-        : dto.imageUrl;
+        ? dto.imageUrls
+        : dto.imageUrl
+          ? [dto.imageUrl]
+          : [];
 
-    return this.prisma.carouselEvent.create({
-      data: {
-        eventName: dto.eventName,
-        eventDate: new Date(dto.eventDate),
-        message: dto.message,
-        imageUrl: imagesToSave,
-        createdById,
-      },
-    });
+    const newEvent = {
+      id: randomUUID(),
+      eventName: dto.eventName,
+      eventDate: new Date(dto.eventDate).toISOString(),
+      message: dto.message || null,
+      imageUrl: imagesToSave[0] || null,
+      imageUrls: imagesToSave,
+      createdById,
+      createdAt: new Date().toISOString(),
+    };
+
+    await this.docClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: newEvent,
+      }),
+    );
+
+    return newEvent;
   }
 
-  async findAll(): Promise<any[]> {
-    const events = await this.prisma.carouselEvent.findMany({
-      orderBy: { eventDate: 'asc' },
-    });
+  // 2. OBTENER TODOS LOS RECITALES (Ordenados por fecha)
+  async findAll() {
+    const response = await this.docClient.send(
+      new ScanCommand({
+        TableName: this.tableName,
+      }),
+    );
 
-    // Decodifica las imágenes para que el Frontend reciba el arreglo imageUrls
-    return events.map((event) => {
-      let imageUrls: string[] = [];
-      if (event.imageUrl) {
-        try {
-          if (event.imageUrl.startsWith('[')) {
-            imageUrls = JSON.parse(event.imageUrl);
-          } else {
-            imageUrls = [event.imageUrl];
-          }
-        } catch {
-          imageUrls = [event.imageUrl];
-        }
-      }
+    const events = (response.Items || []) as any[];
 
-      return {
-        ...event,
-        imageUrls,
-      };
-    });
+    // Ordenar de forma ascendente por eventDate
+    return events.sort(
+      (a, b) =>
+        new Date(a.eventDate).getTime() -
+        new Date(b.eventDate).getTime(),
+    );
   }
 
-  async remove(id: string): Promise<CarouselEvent> {
-    const existing = await this.prisma.carouselEvent.findUnique({ where: { id } });
-    if (!existing) {
+  // 3. ELIMINAR UN RECITAL POR ID
+  async remove(id: string) {
+    const getCommand = new GetCommand({
+      TableName: this.tableName,
+      Key: { id },
+    });
+
+    const { Item } = await this.docClient.send(getCommand);
+
+    if (!Item) {
       throw new NotFoundException('Evento no encontrado');
     }
 
-    return this.prisma.carouselEvent.delete({
-      where: { id },
-    });
+    await this.docClient.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: { id },
+      }),
+    );
+
+    return Item;
   }
 
-  async addPhotos(id: string, newPhotoUrls: string[]): Promise<any> {
-    const event = await this.prisma.carouselEvent.findUnique({ where: { id } });
-    if (!event) {
+  // 4. AGREGAR FOTOS A UN RECITAL EXISTENTE
+  async addPhotos(id: string, newPhotoUrls: string[]) {
+    const getCommand = new GetCommand({
+      TableName: this.tableName,
+      Key: { id },
+    });
+
+    const { Item } = await this.docClient.send(getCommand);
+
+    if (!Item) {
       throw new NotFoundException('Evento no encontrado');
     }
 
-    let currentUrls: string[] = [];
-    if (event.imageUrl) {
-      try {
-        if (event.imageUrl.startsWith('[')) {
-          currentUrls = JSON.parse(event.imageUrl);
-        } else {
-          currentUrls = [event.imageUrl];
-        }
-      } catch {
-        currentUrls = [event.imageUrl];
-      }
-    }
-
+    const currentUrls: string[] = Item.imageUrls || [];
     const updatedUrls = [...currentUrls, ...newPhotoUrls];
 
-    const updated = await this.prisma.carouselEvent.update({
-      where: { id },
-      data: {
-        imageUrl: JSON.stringify(updatedUrls),
-      },
-    });
+    await this.docClient.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id },
+        UpdateExpression:
+          'SET imageUrls = :urls, imageUrl = :firstUrl',
+        ExpressionAttributeValues: {
+          ':urls': updatedUrls,
+          ':firstUrl': updatedUrls[0] || null,
+        },
+      }),
+    );
 
     return {
-      ...updated,
+      ...Item,
+      imageUrl: updatedUrls[0] || null,
       imageUrls: updatedUrls,
     };
   }

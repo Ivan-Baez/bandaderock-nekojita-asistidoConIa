@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { FanWallController } from './fan-wall.controller.js';
-import { FanWallService } from './fan-wall.service.js';
+import { FanWallService } from './fan-wall.service';
 
 @Module({
   controllers: [FanWallController],
