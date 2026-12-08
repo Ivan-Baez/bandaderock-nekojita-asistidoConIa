@@ -14,6 +14,7 @@ El proyecto fue desarrollado utilizando la metodología **Specification-Driven D
 <img width="1024" alt="Página principal de Nekojita Web" src="https://github.com/user-attachments/assets/6bb76dea-6486-4fac-bc73-aad1d45c31cf" />
 
 ### Panel de Administración
+El panel de administracion no esta visible en la pagina oficial,ya  quecualquier persona podria crear un usuario y crear carruseles de imagenes personales
 
 <img width="1103" alt="Panel de Administración" src="https://github.com/user-attachments/assets/7fb6e34f-235a-460f-a993-56d18f33034e" />
 
@@ -21,6 +22,10 @@ El proyecto fue desarrollado utilizando la metodología **Specification-Driven D
 ### Muro de Fans
 
 <img width="928" alt="Muro de Fans" src="https://github.com/user-attachments/assets/4f6ed7f1-9a75-43c7-a82b-314985f7c7d0" />
+
+### Carruseles de imagenes
+Son creados por los mismos integrantes de la banda al logearse con su usuario y contraseña
+<img width="1181" height="665" alt="Captura de pantalla 2026-12-07 224145" src="https://github.com/user-attachments/assets/c6612fd0-7cfe-4686-a97d-95ca28334a65" />
 
 
 ---
