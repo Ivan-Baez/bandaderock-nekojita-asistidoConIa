@@ -6,9 +6,22 @@ Plataforma web oficial y portal de administración para **Nekojita**, banda inde
 El proyecto fue desarrollado utilizando la metodología **Specification-Driven Development (SDD)** con asistencia de inteligencia artificial, implementando una arquitectura moderna, escalable y desplegada sobre infraestructura cloud.
 
 ---
-<img width="1024" height="668" alt="Captura de pantalla 2026-12-07 223048" src="https://github.com/user-attachments/assets/6bb76dea-6486-4fac-bc73-aad1d45c31cf" />
-![Uploading Captura de pantalla 2026-12-07 223048.png…]()<img width="928" height="665" alt="Captura de pantalla 2026-12-07 222842" src="https://github.com/user-attachments/assets/4f6ed7f1-9a75-43c7-a82b-314985f7c7d0" />
-<img width="1103" height="669" alt="Captura de pantalla 2026-12-07 222934" src="https://github.com/user-attachments/assets/7fb6e34f-235a-460f-a993-56d18f33034e" />
+
+## 📸 Capturas
+
+### Página principal
+
+<img width="1024" alt="Página principal de Nekojita Web" src="https://github.com/user-attachments/assets/6bb76dea-6486-4fac-bc73-aad1d45c31cf" />
+
+### Muro de Fans
+
+<img width="928" alt="Muro de Fans" src="https://github.com/user-attachments/assets/4f6ed7f1-9a75-43c7-a82b-314985f7c7d0" />
+
+### Panel de Administración
+
+<img width="1103" alt="Panel de Administración" src="https://github.com/user-attachments/assets/7fb6e34f-235a-460f-a993-56d18f33034e" />
+
+---
 
 ## 🚀 Características Principales
 
